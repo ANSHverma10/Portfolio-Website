@@ -1,0 +1,41 @@
+.icon {
+    width: 16px;
+    position: absolute;
+    height: 16px;
+    color: #ffffff;
+    stroke-width: 2;
+}
+.iconContainer {
+    display: flex;
+    justify-content: center;
+    border: 1px solid white;
+    align-items: center;
+    position: absolute;
+    right: 22px;
+}
+
+.title {
+    font-size: 16px;
+    letter-spacing: -0.5px;
+    font-weight: 500;
+}
+.buttonContainer {
+    display: flex;
+    width: fit-content;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    background-color: white;
+    border-radius: 24px;
+    overflow: clip;
+    padding: 12px 36px;
+}
+
+.circle {
+    width: 6px;
+    height: 6px;
+    position: absolute;
+    background-color: #0b0a0a;
+    left: 22px;
+    border-radius: 50%;
+}

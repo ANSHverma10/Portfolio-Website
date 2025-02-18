@@ -1,0 +1,17 @@
+.cursor {
+  position: absolute;
+  top: 0;
+  left: 0;
+  background-color: #fff;
+  border-radius: 50%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  pointer-events: none;
+}
+.icon-r {
+  width: 17px;
+  height: 17px;
+  stroke-width: 3 !important;
+  color: #252525;
+}
