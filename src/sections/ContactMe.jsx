@@ -1,4 +1,4 @@
-import React, { useState, useRef } from "react";
+import React, { useState, useRef, useEffect } from "react";
 import { Reveal } from "../animated/Reveal";
 import { motion, MotionConfig } from "framer-motion";
 import { ArrowRightIcon } from "@heroicons/react/24/outline";
@@ -7,6 +7,7 @@ import "./Contact.css";
 
 const ContactMe = () => {
   const [isHover, setIsHover] = useState(false);
+  const [isLargeScreen, setIsLargeScreen] = useState(true);
 
   const {
     register,
@@ -23,7 +24,17 @@ const ContactMe = () => {
   const contactRef = useRef(null);
   const [contactPosition, setContactPosition] = useState({ x: 0, y: 0 });
 
+  useEffect(() => {
+    const updateScreenSize = () => {
+      setIsLargeScreen(window.innerWidth >= 640); // sm breakpoint
+    };
+    updateScreenSize();
+    window.addEventListener("resize", updateScreenSize);
+    return () => window.removeEventListener("resize", updateScreenSize);
+  }, []);
+
   const handleContactMove = (e) => {
+    if (!isLargeScreen) return;
     const { clientX, clientY } = e;
     const { width, height, left, top } =
       contactRef.current.getBoundingClientRect();
@@ -93,49 +104,52 @@ const ContactMe = () => {
               className="border-b bg-transparent border-gray-400 w-full h-24 resize-none focus:outline-none focus:border-black text-sm sm:text-base"
             />
             <div className="relative w-fit">
-  <motion.div
-    ref={contactRef}
-    className="buttonContainer"
-    onMouseEnter={() => setIsHover(true)}
-    onMouseLeave={() => {
-      setIsHover(false);
-      handleContactLeave();
-    }}
-    onMouseMove={handleContactMove}
-    animate={{
-      x: contactPosition.x,
-      y: contactPosition.y,
-    }}
-    transition={{ type: "spring", stiffness: 300, damping: 30 }}
-  >
-    <motion.div
-      className="circle"
-      animate={{ scale: isHover ? 100 : 1 }}
-      transition={{ ease: "easeIn", duration: 0.2 }}
-    ></motion.div>
-    <motion.button
-      type="submit"
-      disabled={isSubmitting}
-      className="title z-10"
-      style={{ color: isHover ? "#fff" : "black" }}
-    >
-      {isSubmitting ? "Message Sent" : "Send Message"}
-    </motion.button>
-    <motion.div
-      className="iconContainer"
-      animate={{
-        x: isHover ? 8 : -24, // stays aligned since the whole container is moving
-        y: isHover ? 0 : 0,
-      }}
-    >
-      <ArrowRightIcon className="icon" />
-    </motion.div>
-  </motion.div>
-</div>
-
+              <motion.div
+                ref={contactRef}
+                className="buttonContainer"
+                onMouseEnter={() => isLargeScreen && setIsHover(true)}
+                onMouseLeave={() => {
+                  if (isLargeScreen) {
+                    setIsHover(false);
+                    handleContactLeave();
+                  }
+                }}
+                onMouseMove={handleContactMove}
+                animate={
+                  isLargeScreen
+                    ? { x: contactPosition.x, y: contactPosition.y }
+                    : { x: 0, y: 0 }
+                }
+                transition={{ type: "spring", stiffness: 300, damping: 30 }}
+              >
+                <motion.div
+                  className="circle"
+                  animate={{ scale: isLargeScreen && isHover ? 100 : 1 }}
+                  transition={{ ease: "easeIn", duration: 0.2 }}
+                ></motion.div>
+                <motion.button
+                  type="submit"
+                  disabled={isSubmitting}
+                  className="title z-10"
+                  style={{ color: isHover ? "#fff" : "black" }}
+                >
+                  {isSubmitting ? "Message Sent" : "Send Message"}
+                </motion.button>
+                <motion.div
+                  className="iconContainer"
+                  animate={{
+                    x: isHover && isLargeScreen ? 8 : -24,
+                    y: 0,
+                  }}
+                >
+                  <ArrowRightIcon className="icon" />
+                </motion.div>
+              </motion.div>
+            </div>
           </motion.form>
         </motion.div>
 
+        {/* Right-side section with contact details */}
         <motion.div className="relative sm:top-[7rem] sm:-left-[15vw] mt-8 sm:mt-0">
           <motion.div className="mb-8 sm:mb-10">
             <motion.h3 className="text-2xl sm:text-3xl font-bold mb-4 sm:mb-6">
