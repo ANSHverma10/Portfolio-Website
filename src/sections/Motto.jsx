@@ -37,7 +37,7 @@ const Motto = ({ setIsMottoHovered }) => {
       {/* Motto section */}
       <div
         ref={mottoRef}
-        className="relative z-10  text-white font-poppins max-sm:leading-tight text-left space-y-24 max-sm:space-y-6 transition-opacity duration-700"
+        className="relative z-10 md:px-10  text-white font-poppins max-sm:leading-tight text-left space-y-24 max-sm:space-y-6 transition-opacity duration-700"
         onMouseEnter={() => setIsMottoHovered(true)} // Trigger cursor change on hover
         onMouseLeave={() => setIsMottoHovered(false)} // Revert cursor on leave
       >

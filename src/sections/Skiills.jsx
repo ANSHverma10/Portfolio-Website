@@ -6,7 +6,7 @@ import "./Skills.css";
 
 const Skills = () => {
   return (
-    <div className="w-screen px-4 sm:px-8">
+    <div className="w-screen px-4 sm:px-8 font-poppins">
       <div className="text-white font-poppins">
         {/* Section Title */}
         <h1 className="head tracking-wide text-transparent text-4xl sm:text-6xl m-10 font-bold text-center">

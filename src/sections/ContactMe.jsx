@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, useRef } from "react";
 import { Reveal } from "../animated/Reveal";
 import { motion, MotionConfig } from "framer-motion";
 import { ArrowRightIcon } from "@heroicons/react/24/outline";
@@ -20,6 +20,22 @@ const ContactMe = () => {
     console.log(data);
   }
 
+  const contactRef = useRef(null);
+  const [contactPosition, setContactPosition] = useState({ x: 0, y: 0 });
+
+  const handleContactMove = (e) => {
+    const { clientX, clientY } = e;
+    const { width, height, left, top } =
+      contactRef.current.getBoundingClientRect();
+    const x = clientX - (left + width / 2);
+    const y = clientY - (top + height / 2);
+    setContactPosition({ x, y });
+  };
+
+  const handleContactLeave = () => {
+    setContactPosition({ x: 0, y: 0 });
+  };
+
   return (
     <section className="bg-white">
       <motion.div className="flex flex-col sm:flex-row justify-between items-start p-6 sm:p-12 font-poppins">
@@ -33,8 +49,8 @@ const ContactMe = () => {
             </motion.h2>
           </div>
           <motion.p className="mb-6 sm:mb-10 text-base sm:text-lg text-gray-500">
-            I am looking forward to creating some memorable experiences for
-            your startups, agencies, and design studios.
+            I am looking forward to creating some memorable experiences for your
+            startups, agencies, and design studios.
           </motion.p>
 
           <motion.form
@@ -57,8 +73,7 @@ const ContactMe = () => {
                 {...register("Email", {
                   required: "E-mail is required",
                   pattern: {
-                    value:
-                      /^[a-zA-Z0-9_.+-]+@[a-zA-Z0-9-]+\.[a-zA-Z0-9-.]+$/,
+                    value: /^[a-zA-Z0-9_.+-]+@[a-zA-Z0-9-]+\.[a-zA-Z0-9-.]+$/,
                     message: "Invalid email address",
                   },
                 })}
@@ -77,36 +92,46 @@ const ContactMe = () => {
               placeholder="Your message"
               className="border-b bg-transparent border-gray-400 w-full h-24 resize-none focus:outline-none focus:border-black text-sm sm:text-base"
             />
-            <div className="className">
-              <div
-                className="buttonContainer"
-                onMouseEnter={(e) => setIsHover(true)}
-                onMouseLeave={(e) => setIsHover(false)}
-              >
-                <motion.div
-                  className="circle"
-                  animate={{ scale: isHover ? 70 : 1 }}
-                  transition={{ ease: "easeIn", duration: 0.2 }}
-                ></motion.div>
-                <motion.button
-                  type="submit"
-                  disabled={isSubmitting}
-                  className="title"
-                  style={{ color: isHover ? "#fff" : "black" }}
-                  animate={{
-                    x: isHover ? -8 : 8,
-                  }}
-                >
-                  {isSubmitting ? "Message Sent" : "Send Message"}
-                </motion.button>
-                <motion.div
-                  className="iconContainer"
-                  animate={{ x: isHover ? 0 : 24 }}
-                >
-                  <ArrowRightIcon className="icon" />
-                </motion.div>
-              </div>
-            </div>
+            <div className="relative w-fit">
+  <motion.div
+    ref={contactRef}
+    className="buttonContainer"
+    onMouseEnter={() => setIsHover(true)}
+    onMouseLeave={() => {
+      setIsHover(false);
+      handleContactLeave();
+    }}
+    onMouseMove={handleContactMove}
+    animate={{
+      x: contactPosition.x,
+      y: contactPosition.y,
+    }}
+    transition={{ type: "spring", stiffness: 300, damping: 30 }}
+  >
+    <motion.div
+      className="circle"
+      animate={{ scale: isHover ? 100 : 1 }}
+      transition={{ ease: "easeIn", duration: 0.2 }}
+    ></motion.div>
+    <motion.button
+      type="submit"
+      disabled={isSubmitting}
+      className="title z-10"
+      style={{ color: isHover ? "#fff" : "black" }}
+    >
+      {isSubmitting ? "Message Sent" : "Send Message"}
+    </motion.button>
+    <motion.div
+      className="iconContainer"
+      animate={{
+        x: isHover ? 8 : -24, // stays aligned since the whole container is moving
+        y: isHover ? 0 : 0,
+      }}
+    >
+      <ArrowRightIcon className="icon" />
+    </motion.div>
+  </motion.div>
+</div>
 
           </motion.form>
         </motion.div>

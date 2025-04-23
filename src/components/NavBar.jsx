@@ -1,12 +1,43 @@
-import React, { useState } from "react";
+import React, { useState, useRef } from "react";
 import { motion } from "framer-motion";
-import { ArrowRightIcon, PhoneIcon } from "@heroicons/react/24/outline";
+import { ArrowRightIcon } from "@heroicons/react/24/outline";
 
 const Navbar = () => {
   const [isHover, setIsHover] = useState(false);
+  const [position, setPosition] = useState({ x: 0, y: 0 });
+
+  const ref = useRef(null);
+  const contactRef = useRef(null);
+  const [contactPosition, setContactPosition] = useState({ x: 0, y: 0 });
+
+  const mouseMOve = (e) => {
+    const { clientX, clientY } = e;
+    const { width, height, left, top } = ref.current.getBoundingClientRect();
+    const x = clientX - (left + width / 2);
+    const y = clientY - (top + height / 2);
+    setPosition({ x, y });
+  };
+
+  const mouseLeave = () => {
+    setPosition({ x: 0, y: 0 });
+  };
+
+  const handleContactMove = (e) => {
+    const { clientX, clientY } = e;
+    const { width, height, left, top } = contactRef.current.getBoundingClientRect();
+    const x = clientX - (left + width / 2);
+    const y = clientY - (top + height / 2);
+    setContactPosition({ x, y });
+  };
+
+  const handleContactLeave = () => {
+    setContactPosition({ x: 0, y: 0 });
+  };
+
+  const { x, y } = position;
 
   return (
-    <div className="relative flex items-center justify-between font-poppins font-extralight px-4 py-2 md:px-10 lg:px-52 rounded-xl">
+    <div className="relative flex items-center justify-between font-poppins font-extralight px-4 py-2 md:px-10 lg:px-40 rounded-xl">
       <div className="absolute inset-0 bg-transparent rounded-xl"></div>
 
       {/* Navbar Brand */}
@@ -19,54 +50,61 @@ const Navbar = () => {
 
       {/* Navbar Links and Contact Button */}
       <div className="relative z-10 flex items-center gap-6 md:gap-10 lg:gap-14">
-        {/* Projects and Resume Links */}
-        <div className="flex gap-4 md:gap-6 lg:gap-9 max-sm:hidden max-sm:pt-6">
+        {/* Projects Link */}
+        <motion.div className="flex gap-4 md:gap-6 lg:gap-9 max-sm:hidden max-sm:pt-6">
           <a
             href="#projects"
             className="relative text-white font-extralight text-sm md:text-lg lg:text-[19px] group"
+            onMouseMove={mouseMOve}
+            onMouseLeave={mouseLeave}
+            ref={ref}
           >
-            Projects
-            <span className="absolute left-0 bottom-0 h-[2px] w-full bg-white scale-x-0 group-hover:scale-x-100 origin-left transition-transform duration-450 ease-out group-hover:ease-in-out group-hover:duration-[650ms] group-hover:transform-gpu"></span>
-          </a>
-          {/* <button className="relative text-white font-extralight text-sm md:text-lg lg:text-[19px] group focus:outline-none">
-            Resume
-            <span className="absolute left-0 bottom-0 h-[2px] w-full bg-white scale-x-0 group-hover:scale-x-100 origin-left transition-transform duration-450 ease-out group-hover:ease-in-out group-hover:duration-[650ms] group-hover:transform-gpu"></span>
-          </button> */}
-        </div>
-
-        {/* Contact Button for Desktop and Phone Icon for Mobile */}
-        <div className="relative">
-            <div
-              className="buttonContainer"
-              onMouseEnter={() => setIsHover(true)}
-              onMouseLeave={() => setIsHover(false)}
+            <motion.span
+              animate={{ x, y }}
+              transition={{ type: "spring", stiffness: 200, damping: 20 }}
+              className="inline-block"
             >
-              <motion.div
-                className="circle"
-                animate={{ scale: isHover ? 70 : 1 }}
-                transition={{ ease: "easeIn", duration: 0.2 }}
-              ></motion.div>
-              <a href="#Contact-me">
-                <motion.button
-                  className="title"
-                  animate={{
-                    x: isHover ? -8 : 8,
-                    color: isHover ? "#fff" : "",
-                  }}
-                >
-                  Contact ME
-                </motion.button>
-              </a>
-              <motion.div
-                className="iconContainer"
-                animate={{ x: isHover ? 0 : 24 }}
-              >
-                <ArrowRightIcon className="icon" />
-              </motion.div>
-            </div>
+              Projects
+            </motion.span>
+          </a>
+        </motion.div>
 
-          
-        </div>
+        {/* Contact Button with Magnetic Effect */}
+        <motion.div
+          className="buttonContainer"
+          ref={contactRef}
+          onMouseEnter={() => setIsHover(true)}
+          onMouseLeave={() => {
+            setIsHover(false);
+            handleContactLeave();
+          }}
+          onMouseMove={handleContactMove}
+          animate={{ x: contactPosition.x, y: contactPosition.y }}
+          transition={{ type: "spring", stiffness: 200, damping: 20 }}
+        >
+          <motion.div
+            className="circle"
+            animate={{ scale: isHover ? 100 : 1 }}
+            transition={{ ease: "easeIn", duration: 0.2 }}
+          ></motion.div>
+          <a href="#Contact-me">
+            <motion.button
+              className="title"
+              animate={{
+                x: isHover ? -8 : 8,
+                color: isHover ? "#fff" : "",
+              }}
+            >
+              Contact ME
+            </motion.button>
+          </a>
+          <motion.div
+            className="iconContainer"
+            animate={{ x: isHover ? 0 : 24 }}
+          >
+            <ArrowRightIcon className="icon" />
+          </motion.div>
+        </motion.div>
       </div>
     </div>
   );

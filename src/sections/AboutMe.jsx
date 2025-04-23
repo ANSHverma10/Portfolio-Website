@@ -14,7 +14,7 @@ const AboutMe = () => {
 
   return (
     <motion.div
-      className="bg-white h-screen space-x-24 max-sm:space-x-0 max-sm:flex-col flex rounded-[50px] items-center justify-center relative"
+      className="font-p bg-white h-screen space-x-24 max-sm:space-x-0 max-sm:flex-col flex rounded-[50px] items-center justify-center relative"
       ref={containerRef}
       initial={{ scale: 0.8, opacity: 0, y: 200 }}
       whileInView={
