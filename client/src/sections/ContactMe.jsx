@@ -3,30 +3,26 @@ import { Reveal } from "../animated/Reveal";
 import { motion, MotionConfig } from "framer-motion";
 import { ArrowRightIcon } from "@heroicons/react/24/outline";
 import { useForm } from "react-hook-form";
+import emailjs from "@emailjs/browser";
 import "./Contact.css";
 
 const ContactMe = () => {
   const [isHover, setIsHover] = useState(false);
   const [isLargeScreen, setIsLargeScreen] = useState(true);
+  const form = useRef();
+  const contactRef = useRef(null);
+  const [contactPosition, setContactPosition] = useState({ x: 0, y: 0 });
 
   const {
     register,
     handleSubmit,
-    watch,
     formState: { errors, isSubmitting },
+    reset,
   } = useForm();
-
-  async function onSubmit(data) {
-    await new Promise((resolve) => setTimeout(resolve, 3000));
-    console.log(data);
-  }
-
-  const contactRef = useRef(null);
-  const [contactPosition, setContactPosition] = useState({ x: 0, y: 0 });
 
   useEffect(() => {
     const updateScreenSize = () => {
-      setIsLargeScreen(window.innerWidth >= 640); // sm breakpoint
+      setIsLargeScreen(window.innerWidth >= 640);
     };
     updateScreenSize();
     window.addEventListener("resize", updateScreenSize);
@@ -47,6 +43,36 @@ const ContactMe = () => {
     setContactPosition({ x: 0, y: 0 });
   };
 
+  const sendEmail = (data) => {
+    emailjs
+      .send(
+        "service_v8s2nff", // Your EmailJS Service ID
+        "template_jajwb08", // Your EmailJS Template ID
+        {
+          from_name: data.Name,
+          from_email: data.Email,
+          message: data.Message,
+        },
+        "nprc5zF0wXjnHBw57" // Your EmailJS Public Key
+      )
+      .then(
+        (result) => {
+          console.log("SUCCESS!", result.text);
+          alert("Message sent successfully!");
+          reset();
+        },
+        (error) => {
+          console.log("FAILED...", error.text);
+          alert("Failed to send the message, please try again.");
+        }
+      );
+  };
+
+  const onSubmit = async (data) => {
+    await new Promise((resolve) => setTimeout(resolve, 1000));
+    sendEmail(data);
+  };
+
   return (
     <section className="bg-white">
       <motion.div className="flex flex-col sm:flex-row justify-between items-start p-6 sm:p-12 font-poppins">
@@ -59,50 +85,81 @@ const ContactMe = () => {
               Let's bring it to life.
             </motion.h2>
           </div>
+
           <motion.p className="mb-6 sm:mb-10 text-base sm:text-lg text-gray-500">
             I am looking forward to creating some memorable experiences for your
             startups, agencies, and design studios.
           </motion.p>
 
           <motion.form
+            ref={form}
             onSubmit={handleSubmit(onSubmit)}
             className="space-y-6 sm:space-y-10"
           >
             <motion.div className="flex flex-col sm:flex-row space-y-4 sm:space-y-0 sm:space-x-10">
-              <motion.input
-                {...register("Name", { required: "Name is required" })}
-                type="text"
-                placeholder="Your name"
-                className="border-b border-gray-400 bg-transparent flex-1 focus:outline-none focus:border-black text-sm sm:text-base"
-              />
-              {errors.Name && (
-                <p className="text-red-600 text-sm sm:text-base">
-                  {errors.Name.message}
-                </p>
-              )}
-              <motion.input
-                {...register("Email", {
-                  required: "E-mail is required",
-                  pattern: {
-                    value: /^[a-zA-Z0-9_.+-]+@[a-zA-Z0-9-]+\.[a-zA-Z0-9-.]+$/,
-                    message: "Invalid email address",
+              <motion.div className="flex-1">
+                <motion.input
+                  {...register("Name", {
+                    required: "Name is required",
+                    minLength: {
+                      value: 2,
+                      message: "Name must be at least 2 characters",
+                    },
+                  })}
+                  type="text"
+                  name="Name"
+                  placeholder="Your name"
+                  className="w-full border-b border-gray-400 bg-transparent focus:outline-none focus:border-black text-sm sm:text-base"
+                />
+                {errors.Name && (
+                  <p className="text-red-600 text-xs mt-1">
+                    {errors.Name.message}
+                  </p>
+                )}
+              </motion.div>
+
+              <motion.div className="flex-1">
+                <motion.input
+                  {...register("Email", {
+                    required: "Email is required",
+                    pattern: {
+                      value: /^[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}$/i,
+                      message: "Invalid email address",
+                    },
+                  })}
+                  type="email"
+                  name="Email"
+                  placeholder="Your email"
+                  className="w-full border-b border-gray-400 bg-transparent focus:outline-none focus:border-black text-sm sm:text-base"
+                />
+                {errors.Email && (
+                  <p className="text-red-600 text-xs mt-1">
+                    {errors.Email.message}
+                  </p>
+                )}
+              </motion.div>
+            </motion.div>
+
+            <motion.div>
+              <motion.textarea
+                {...register("Message", {
+                  required: "Message is required",
+                  minLength: {
+                    value: 10,
+                    message: "Message must be at least 10 characters",
                   },
                 })}
-                type="email"
-                placeholder="Your email"
-                className="border-b bg-transparent border-gray-400 flex-1 focus:outline-none focus:border-black text-sm sm:text-base"
+                name="Message"
+                placeholder="Your message"
+                className="w-full border-b border-gray-400 bg-transparent h-24 resize-none focus:outline-none focus:border-black text-sm sm:text-base"
               />
-              {errors.Email && (
-                <p className="text-red-600 text-sm sm:text-base">
-                  {errors.Email.message}
+              {errors.Message && (
+                <p className="text-red-600 text-xs mt-1">
+                  {errors.Message.message}
                 </p>
               )}
             </motion.div>
-            <motion.textarea
-              {...register("Message")}
-              placeholder="Your message"
-              className="border-b bg-transparent border-gray-400 w-full h-24 resize-none focus:outline-none focus:border-black text-sm sm:text-base"
-            />
+
             <div className="relative w-fit">
               <motion.div
                 ref={contactRef}
@@ -126,14 +183,14 @@ const ContactMe = () => {
                   className="circle"
                   animate={{ scale: isLargeScreen && isHover ? 100 : 1 }}
                   transition={{ ease: "easeIn", duration: 0.2 }}
-                ></motion.div>
+                />
                 <motion.button
                   type="submit"
                   disabled={isSubmitting}
                   className="title z-10"
                   style={{ color: isHover ? "#fff" : "black" }}
                 >
-                  {isSubmitting ? "Message Sent" : "Send Message"}
+                  {isSubmitting ? "Sending..." : "Send Message"}
                 </motion.button>
                 <motion.div
                   className="iconContainer"
@@ -149,7 +206,7 @@ const ContactMe = () => {
           </motion.form>
         </motion.div>
 
-        {/* Right-side section with contact details */}
+        {/* Right-side section */}
         <motion.div className="relative sm:top-[7rem] sm:-left-[15vw] mt-8 sm:mt-0">
           <motion.div className="mb-8 sm:mb-10">
             <motion.h3 className="text-2xl sm:text-3xl font-bold mb-4 sm:mb-6">
@@ -173,6 +230,7 @@ const ContactMe = () => {
               </motion.p>
             </Reveal>
           </motion.div>
+
           {/* Social Links */}
           <motion.div className="mb-6 sm:mb-8">
             <motion.h3 className="text-2xl sm:text-3xl font-bold mb-4 sm:mb-6">
@@ -186,7 +244,11 @@ const ContactMe = () => {
                     whileHover={{ x: 9 }}
                     className="text-base sm:text-xl mb-4 pr-10"
                   >
-                    <a href="https://github.com/ANSHverma10" target="_blank">
+                    <a
+                      href="https://github.com/ANSHverma10"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
                       GitHub
                     </a>
                   </motion.li>
@@ -199,6 +261,7 @@ const ContactMe = () => {
                     <a
                       href="https://www.linkedin.com/in/ansh-verma-7a0257258/"
                       target="_blank"
+                      rel="noopener noreferrer"
                     >
                       LinkedIn
                     </a>
@@ -212,6 +275,7 @@ const ContactMe = () => {
                     <a
                       href="https://www.instagram.com/_ansh__verma_/"
                       target="_blank"
+                      rel="noopener noreferrer"
                     >
                       Instagram
                     </a>
@@ -220,6 +284,7 @@ const ContactMe = () => {
               </MotionConfig>
             </motion.ul>
           </motion.div>
+
           {/* Location */}
           <motion.div>
             <motion.h3 className="text-2xl sm:text-3xl font-bold mb-4 sm:mb-6">
@@ -229,7 +294,6 @@ const ContactMe = () => {
             <motion.p className="text-base sm:text-xl mb-3">
               Uttar Pradesh, India
             </motion.p>
-            <motion.p className="text-base sm:text-xl mb-3">244302</motion.p>
           </motion.div>
         </motion.div>
       </motion.div>
@@ -238,7 +302,7 @@ const ContactMe = () => {
           &copy; <span className="font-bold">2024 Ansh Verma.</span>
         </motion.p>
         <motion.p className="col-span-2 text-center sm:text-left text-sm sm:text-lg font-semibold mt-4 sm:mt-0">
-          Site designed and coded with VSC 🙂
+          Designed and built by Ansh Verma
         </motion.p>
       </motion.footer>
     </section>
