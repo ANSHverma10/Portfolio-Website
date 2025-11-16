@@ -24,8 +24,7 @@ export const skillsData = {
         "Tailwind CSS",
         "Three.js",
         "JavaScript",
-        "GSAP",
-        "....................................."
+        "GSAP"
       ],
     },
   };
