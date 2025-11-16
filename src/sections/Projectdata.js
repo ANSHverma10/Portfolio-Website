@@ -1,5 +1,6 @@
 import pimg1 from "../assets/images/ProjectIMG/pimg1.png";
 import pimg4 from "../assets/images/ProjectIMG/pimg4.png"
+import pimg5 from "../assets/images/ProjectIMG/pimg5.png"
 
 
 export const projectdata = [
@@ -18,5 +19,13 @@ export const projectdata = [
     role: 'Web Designer • React JS developer',
     image: pimg4,
     link: "https://tychee.in",
+  },
+   {
+    year: "2025",
+    techStack:"React JS • Web Designing • UI/UX • Tailwind CSS • SVG motions",
+    title: "LibazByMann",
+    role: 'Web Designer • React JS developer',
+    image: pimg5,
+    link: "https://libazbymann.com/",
   }
 ];

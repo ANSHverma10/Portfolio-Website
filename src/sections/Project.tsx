@@ -91,6 +91,8 @@ const Project: React.FC = () => {
                 >
                   <ProjectImageWrapper
                     href={project.link}
+                    target="blank"
+                    rel="noopener noreferrer"
                     {...(!isSmallScreen && {
                       initial: { opacity: 0, y: 100 },
                       whileInView: { opacity: 1, y: 0 },
@@ -102,7 +104,7 @@ const Project: React.FC = () => {
                     <motion.img
                       src={project.image}
                       alt={project.title}
-                      className="w-full h-auto rounded-xl"
+                      className="w-full h-auto rounded-md md:rounded-xl"
                       {...(!isSmallScreen && {
                         initial: { filter: "grayscale(1)" },
                         whileHover: { filter: "none" },

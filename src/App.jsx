@@ -1,28 +1,38 @@
 import { useEffect, useState } from "react";
-// import { BrowserRouter as Router, Route, Routes } from "react-router-dom";
+import { BrowserRouter as Router, Route, Routes, useLocation } from "react-router-dom";
 import "./App.css";
-import { animate, motion, useScroll } from "framer-motion";
+import { motion, useScroll } from "framer-motion";
 
-//sections import
+
+// Sections import
 import MainSection from "./sections/MainSection";
 import Motto from "./sections/Motto";
-// import InfiniteText from "./animated/InfiniteText";
 import AboutMe from "./sections/AboutMe";
 import Skills from "./sections/Skiills";
 import Project from "./sections/Project";
 import smoothscroll from "smoothscroll-polyfill";
 import ContactMe from "./sections/ContactMe";
-// import Resume from "./pages/Resume";
+import Blog from "./pages/Blog";
 
-function App() {
+function AppContent() {
+  const location = useLocation();
   const { scrollYProgress } = useScroll();
-
   const [mousePosition, setMousePosition] = useState({ x: 0, y: 0 });
   const [isMottoHovered, setIsMottoHovered] = useState(false);
 
   useEffect(() => {
-    smoothscroll.polyfill(); // Polyfill for smooth scrolling behavior
-  }, []);
+    smoothscroll.polyfill();
+    
+    // Handle scroll when navigating with state
+    if (location.state?.scrollTo) {
+      const element = document.getElementById(location.state.scrollTo);
+      if (element) {
+        setTimeout(() => {
+          element.scrollIntoView({ behavior: 'smooth' });
+        }, 100);
+      }
+    }
+  }, [location]);
 
   useEffect(() => {
     const mouseMove = (e) => {
@@ -49,9 +59,6 @@ function App() {
     },
   };
 
-
-
-
   return (
     <>
       <motion.div 
@@ -60,35 +67,47 @@ function App() {
         animate="default"
       ></motion.div>
 
-      <main >
-        <section className="min-h-screen">
-          <MainSection />
-        </section>
+      <main>
+        <Routes>
+          <Route path="/" element={
+            <>
+              <section className="min-h-screen">
+                <MainSection />
+              </section>
 
-        <section className="min-h-screen flex items-center justify-center bg-dark">
-          <div className="relative z-10">
-            <Motto setIsMottoHovered={setIsMottoHovered} />
-          </div>
-          {/* <div className="absolute top-3/4 inset-0 z-0 overflow-hidden max-sm:hidden">
-            <InfiniteText />
-          </div> */}
-        </section>
+              <section className="min-h-screen flex items-center justify-center bg-dark">
+                <div className="relative z-10">
+                  <Motto setIsMottoHovered={setIsMottoHovered} />
+                </div>
+              </section>
 
-        <section>
-          <AboutMe />
-        </section>
-        <section className="mt-[170px]">
-          <Skills />
-        </section>
-        <section id="projects" className="my-[70px]">
-          <Project />
-        </section>
-        <section id="Contact-me" className="mt-[170px]">
-          <ContactMe />
-        </section>
+              <section>
+                <AboutMe />
+              </section>
+              <section className="mt-[170px]">
+                <Skills />
+              </section>
+              <section id="projects" className="my-[70px]">
+                <Project />
+              </section>
+              <section id="Contact-me" className="mt-[170px]">
+                <ContactMe />
+              </section>
+            </>
+          } />
+
+          <Route path="/blog" element={<Blog />} />
+        </Routes>
       </main>
-      
     </>
+  );
+}
+
+function App() {
+  return (
+    <Router>
+      <AppContent />
+    </Router>
   );
 }
 

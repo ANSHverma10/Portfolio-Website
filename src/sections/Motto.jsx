@@ -12,19 +12,26 @@ const Motto = ({ setIsMottoHovered }) => {
   const yPos = useTransform(scrollYProgress, [0, 1], [0, -100]); // Adjust values as needed
 
   useEffect(() => {
-    const observer = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          setIsVisible(entry.isIntersecting);
-        });
-      },
-      { threshold: 0.1 }
-    );
+  const observer = new IntersectionObserver(
+    (entries) => {
+      entries.forEach((entry) => {
+        setIsVisible(entry.isIntersecting);
+      });
+    },
+    { threshold: 0.1 }
+  );
 
-    if (mottoRef.current) observer.observe(mottoRef.current);
+  const currentRef = mottoRef.current;
 
-    return () => observer.unobserve(mottoRef.current);
-  }, []);
+  if (currentRef) observer.observe(currentRef);
+
+  return () => {
+    if (currentRef && currentRef instanceof Element) {
+      observer.unobserve(currentRef);
+    }
+  };
+}, []);
+
 
   
 

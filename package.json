@@ -11,6 +11,12 @@
   },
   "dependencies": {
     "@emailjs/browser": "^4.4.1",
+    "@fontsource/bangers": "^5.2.6",
+    "@fontsource/caveat": "^5.2.6",
+    "@fontsource/creepster": "^5.2.6",
+    "@fontsource/rubik-glitch": "^5.2.6",
+    "@fontsource/sniglet": "^5.2.6",
+    "@fontsource/space-grotesk": "^5.2.8",
     "@fortawesome/fontawesome-free": "^6.7.1",
     "@heroicons/react": "^2.1.5",
     "@motionone/utils": "^10.18.0",
