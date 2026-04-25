@@ -119,7 +119,7 @@ const Navbar = () => {
 
         {/* Resume Download button */}
         <a
-          href="/ANSH VERMA_resumer.pdf"
+          href="/ANSH_VERMA_RESUME.pdf"
           download
           className="relative text-white font-extralight text-lg md:text-lg lg:text-[19px] group flex items-center gap-1 hover:underline transition-all duration-200 ease-in-out"
         >
