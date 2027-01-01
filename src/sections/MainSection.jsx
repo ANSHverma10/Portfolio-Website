@@ -1,5 +1,6 @@
 import { useLayoutEffect, useRef } from "react";
 import { gsap } from "gsap";
+import { FiArrowUpRight } from "react-icons/fi";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import Navbar from "../components/NavBar";
 import headerImage from "../assets/images/headerimage.jpg";
@@ -99,7 +100,7 @@ export default function MainSection() {
         </div>
         <div className="hero-meta-scroll">
           <div className="hero-meta">
-            <p>Frontend developer &amp; UI/UX designer</p>
+            <div className="hero-role"><p>Frontend developer <span>&amp;</span> UI/UX designer</p><button className="hero-work-link" onClick={() => scrollToSection("projects")}>Explore my work <FiArrowUpRight aria-hidden="true" /></button></div>
             <button className="hero-scroll" onClick={() => scrollToSection("motto")} aria-label="Scroll to introduction">
               <span>Scroll down</span><span className="hero-scroll__line" aria-hidden="true" />
             </button>

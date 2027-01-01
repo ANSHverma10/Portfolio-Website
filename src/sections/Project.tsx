@@ -1,105 +1,44 @@
-import React, { useEffect, useState } from "react";
-import { motion } from "framer-motion";
-import { Reveal } from "../animated/Reveal";
-import { projectdata } from "../sections/Projectdata.js";
+import { useState } from "react";
+import { FiArrowUpRight, FiPlus, FiMinus } from "react-icons/fi";
+import { projectdata } from "./Projectdata";
+import { handleTilt, resetTilt } from "../animated/tilt";
 
-import "./Project.css";
-import "./Skills.css";
+const details = [
+  { description: "An interactive 3D product customization experience that lets users explore a T-shirt visually.", approach: "A React interface and Three.js scene bring the product preview together, with Tailwind CSS for styling." },
+  { description: "A brand website for Tychee, combining a clean digital experience with motion and a product-focused visual identity.", approach: "My work included web design, UI/UX and React frontend development, with SVG-based motion." },
+  { description: "A fashion-focused web experience designed around the LibazByMann brand and its visual storytelling.", approach: "My contribution combined UI/UX, responsive web design and React frontend implementation." },
+];
 
-const useMediaQuery = (query: string): boolean => {
-  const [matches, setMatches] = useState(false);
-
-  useEffect(() => {
-    const media = window.matchMedia(query);
-    setMatches(media.matches);
-    const listener = () => setMatches(media.matches);
-    media.addEventListener("change", listener);
-    return () => media.removeEventListener("change", listener);
-  }, [query]);
-
-  return matches;
-};
-
-const Project: React.FC = () => {
-  const isSmallScreen = useMediaQuery("(max-width: 640px)");
+export default function Project() {
+  const [expanded, setExpanded] = useState<number | null>(null);
   return (
-    <section className="bg-[#0b0a0a] transition-colors duration-1000">
-      <div>
-        <motion.h1
-          variants={{
-            hidden: { opacity: 0, y: 75 },
-            visible: { opacity: 1, y: 0 },
-          }}
-          initial="hidden"
-          animate="visible"
-          className="head tracking-wide font-poppins flex my-10 justify-center text-transparent text-6xl font-bold max-sm:text-4xl"
-        >
-          ---- New Pursuits ----
-        </motion.h1>
+    <div className="pv-container projects-section">
+      <div className="pv-section-head">
+        <div><p className="pv-eyebrow"><span /> New pursuits</p><h2 id="projects-title" className="pv-display">Selected work<span>.</span></h2></div>
+        <p>A selection of projects where design, development and interaction come together.</p>
       </div>
-
-      <div className="flex justify-center w-full h-full mt-24">
-        <div className="font-poppins flex flex-col items-start w-[74vw] h-full px-12 max-sm:px-4 gap-10 md:gap-20">
-          {projectdata.map((project, index) => {
-            const ProjectWrapper = isSmallScreen ? "div" : motion.div;
-            const ProjectImageWrapper = isSmallScreen ? "a" : motion.a;
-
-            return (
-              <React.Fragment key={index}>
-                <ProjectWrapper
-                  className="flex items-center overflow-hidden"
-                >
-                  <ProjectImageWrapper
-                    href={project.link}
-                    data-cursor="project"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    {...(!isSmallScreen && {
-                      initial: { opacity: 0, y: 100 },
-                      whileInView: { opacity: 1, y: 0 },
-                      whileHover: { scale: 1.02 },
-                      viewport: { once: true },
-                      transition: { duration: 0.6 },
-                    })}
-                  >
-                    <motion.img
-                      src={project.image}
-                      alt={project.title}
-                      className="w-full h-auto rounded-md md:rounded-xl"
-                      {...(!isSmallScreen && {
-                        initial: { filter: "grayscale(1)" },
-                        whileHover: { filter: "none" },
-                        transition: { duration: 0.5 },
-                      })}
-                    />
-                  </ProjectImageWrapper>
-                </ProjectWrapper>
-
-                <div className="text-white text-left w-full mt-4 flex flex-col items-start">
-                  <div className="flex mb-6 tracking-wider text-[17px] justify-start items-center gap-5 text-lg">
-                    <p className="text-[#787878] px-3 py-1 border border-[#787878] rounded-3xl max-sm:text-sm">
-                      {project.year}
-                    </p>
-                    <p className="text-[#787878] px-3 py-1 border border-[#787878] rounded-3xl max-sm:text-sm max-sm:w-[290px]">
-                      {project.techStack}
-                    </p>
-                  </div>
-                  <div>
-                    <Reveal>
-                      <h1 className="text-3xl font-bold mb-2">{project.title}</h1>
-                    </Reveal>
-                    <Reveal>
-                      <p>{project.role}</p>
-                    </Reveal>
-                  </div>
-                </div>
-              </React.Fragment>
-            );
-          })}
-        </div>
+      <div className="project-list">
+        {projectdata.map((project, index) => (
+          <article className="project-card" key={project.title}>
+            <div className="project-visual pv-tilt" onPointerMove={handleTilt} onPointerLeave={resetTilt}>
+              <a href={project.link} target="_blank" rel="noopener noreferrer" data-cursor="project" aria-label={`Visit ${project.title} (opens new tab)`} className="project-preview">
+                <img src={project.image} alt={`${project.title} website preview`} loading="lazy" />
+                <span className="project-preview-arrow" aria-hidden="true"><FiArrowUpRight /></span>
+              </a>
+            </div>
+            <div className="project-copy">
+              <div className="project-meta"><span>{project.year}</span><span>{project.role}</span></div>
+              <h3>{project.title}</h3><p>{details[index].description}</p>
+              <div className="project-tags">{project.techStack.split(" • ").map(tag => <span key={tag}>{tag}</span>)}</div>
+              <div className="project-actions">
+                <a className="pv-text-link" href={project.link} target="_blank" rel="noopener noreferrer">View project <FiArrowUpRight aria-hidden="true" /></a>
+                <button type="button" className="project-details-toggle" aria-expanded={expanded === index} aria-controls={`project-details-${index}`} onClick={() => setExpanded(current => current === index ? null : index)}>{expanded === index ? <FiMinus /> : <FiPlus />} Details</button>
+              </div>
+              <div className="project-detail" id={`project-details-${index}`} hidden={expanded !== index}><h4>My approach</h4><p>{details[index].approach}</p></div>
+            </div>
+          </article>
+        ))}
       </div>
-    </section>
+    </div>
   );
-};
-
-export default Project;
+}

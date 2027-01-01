@@ -21,7 +21,7 @@ html.lenis, html.lenis body { height: auto; }
 .lenis.lenis-stopped { overflow: hidden; }
 .lenis.lenis-smooth iframe { pointer-events: none; }
 
-#motto, #projects, #Contact-me { scroll-margin-top: 100px; }
+#home, #motto, #about, #skills, #projects, #Contact-me { scroll-margin-top: 100px; }
 
 .portfolio-cursor {
   position: fixed;

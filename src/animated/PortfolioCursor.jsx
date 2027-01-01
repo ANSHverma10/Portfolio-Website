@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { FiArrowUpRight } from "react-icons/fi";
 import { motion, useMotionValue, useSpring } from "framer-motion";
 
 export default function PortfolioCursor() {
@@ -28,6 +29,7 @@ export default function PortfolioCursor() {
       x.set(event.clientX);
       y.set(event.clientY);
       const target = event.target instanceof Element ? event.target : null;
+      if (target?.closest("input, textarea, select, [contenteditable]")) { if (shown) hide(); return; }
       const nextMode = target?.closest("[data-cursor]")?.dataset.cursor ||
         (target?.closest("a, button, input, textarea, select") ? "interactive" : "default");
       if (nextMode !== lastMode) {
@@ -56,7 +58,7 @@ export default function PortfolioCursor() {
     };
   }, [x, y, springX, springY]);
 
-  const size = mode === "motto" ? 150 : mode === "project" ? 90 : mode === "interactive" ? 38 : 24;
+  const size = mode === "project" ? 78 : mode === "interactive" ? 22 : 13;
   return (
     <motion.div aria-hidden="true" className={`portfolio-cursor ${mode === "project" ? "portfolio-cursor--project" : ""}`} style={{ x: springX, y: springY }}>
       <motion.div
@@ -65,7 +67,7 @@ export default function PortfolioCursor() {
         animate={{ width: size, height: size, opacity: visible ? 1 : 0, scale: visible ? 1 : 0.4 }}
         transition={{ type: "spring", stiffness: 380, damping: 30 }}
       >
-        {mode === "project" && <span>View <span aria-hidden="true">↗</span></span>}
+        {mode === "project" && <span className="portfolio-cursor-label">View <FiArrowUpRight aria-hidden="true" /></span>}
       </motion.div>
     </motion.div>
   );
