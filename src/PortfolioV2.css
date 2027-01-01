@@ -216,21 +216,24 @@ button:disabled { cursor:not-allowed; opacity:.55; }
 }
 @media(max-height:550px) { .orbit { bottom:12px; } }
 
-/* Orbit's opening flight uses the identical model that later lives in the dock. */
-.orbit-vehicle { width:96px; height:95px; position:relative; display:grid; place-items:center; transform-origin:center; }
-.orbit-vehicle>.orbit-scene { width:100%; height:100%; }
-.orbit--compact .orbit-vehicle { width:72px; height:63px; }
-.orbit--flying { z-index:110; pointer-events:none; }
-.orbit--flying .orbit-trigger { background:transparent; border-color:transparent; box-shadow:none; backdrop-filter:none; overflow:visible; opacity:1; }
-.orbit--flying .orbit-label { opacity:0; }
-.orbit--flying .orbit-vehicle { visibility:hidden; will-change:transform; }
-.orbit-flight-trail { position:fixed; inset:0; width:100vw; height:100vh; pointer-events:none; z-index:-1; }
-@media(max-width:1049px) and (min-width:641px) { .orbit--compact .orbit-vehicle { width:60px; height:50px; } }
-@media(max-width:640px) {
-  .orbit-vehicle { width:78px; height:70px; }
-  .orbit--compact .orbit-vehicle { width:52px; height:40px; }
+/* Fixed tracks and an out-of-flow canvas prevent its DPR-sized backing
+   buffer from expanding the grid and cropping the robot or dock label. */
+.orbit-trigger {
+  grid-template-columns:minmax(0,1fr);
+  grid-template-rows:minmax(0,1fr) auto;
+  align-items:center;
+  --orbit-fallback-scale:.88;
 }
-@media(prefers-reduced-motion:reduce) { .orbit-flight-trail { display:none; } }
-.orbit-trigger { transition:border-color .25s,background-color .25s,box-shadow .25s; }
-.orbit-label { transition:opacity .25s; }
-@media(prefers-reduced-motion:reduce) { .orbit-trigger,.orbit-label { transition:none; } }
+.orbit-scene { width:100%; height:100%; min-width:0; min-height:0; overflow:hidden; }
+.orbit-scene canvas { position:absolute; inset:0; width:100% !important; height:100% !important; }
+.orbit-scene .orbit-fallback {
+  position:absolute; left:50%; top:50%; width:72px; height:96px;
+  transform:translate(-50%,-50%) scale(var(--orbit-fallback-scale));
+  transform-origin:center;
+}
+.orbit--compact .orbit-trigger { --orbit-fallback-scale:.58; }
+@media(max-width:1049px) and (min-width:641px) { .orbit--compact .orbit-trigger { --orbit-fallback-scale:.46; } }
+@media(max-width:640px) {
+  .orbit-trigger { --orbit-fallback-scale:.65; }
+  .orbit--compact .orbit-trigger { --orbit-fallback-scale:.36; }
+}

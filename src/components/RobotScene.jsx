@@ -3,7 +3,7 @@ import * as THREE from "three";
 import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.js";
 
 // eslint-disable-next-line react/prop-types
-export default function RobotScene({ spin, flightPose }) {
+export default function RobotScene({ spin }) {
   const host = useRef(null);
   const spinRef = useRef(spin);
   const [ready, setReady] = useState(false);
@@ -23,9 +23,9 @@ export default function RobotScene({ spin, flightPose }) {
     renderer.domElement.setAttribute("aria-hidden", "true");
     element.appendChild(renderer.domElement);
     const scene = new THREE.Scene();
-    const camera = new THREE.PerspectiveCamera(38, 1, .1, 40);
+    const camera = new THREE.OrthographicCamera(-1.5, 1.5, 1.5, -1.5, .1, 40);
     camera.position.set(0, .3, 4.7);
-    camera.lookAt(0, .05, 0);
+    camera.lookAt(0, .08, 0);
     scene.add(new THREE.HemisphereLight(0xf7f7ff, 0x474747, 2.9));
     const key = new THREE.DirectionalLight(0xffffff, 3.2);
     key.position.set(-3, 4, 5); scene.add(key);
@@ -60,26 +60,27 @@ export default function RobotScene({ spin, flightPose }) {
     add(root, new RoundedBoxGeometry(.33,.2,.035,3,.07), dark, 0,-.41,.316);
     add(root, new THREE.SphereGeometry(.057,16,12), glow, 0,-.41,.345);
     const arms = [];
-    const jets=[];
-    const jetMaterial=new THREE.MeshBasicMaterial({color:0xf6e27f,transparent:true,opacity:.82,depthWrite:false});
-    const jetCoreMaterial=new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.94,depthWrite:false});
     for (const side of [-1,1]) {
       const arm = new THREE.Group(); arm.position.set(side*.5,-.27,0); arm.rotation.z=side*.3; root.add(arm);
       add(arm,new THREE.CapsuleGeometry(.115,.26,4,12),silver,0,-.19,0);
       add(arm,new THREE.SphereGeometry(.12,16,12),shell,0,-.39,0);
       arms.push(arm);
       add(root,new RoundedBoxGeometry(.25,.20,.36,3,.09),dark,side*.2,-.83,.035);
-      const jet=new THREE.Group();jet.position.set(side*.2,-.94,.035);root.add(jet);
-      const flame=add(jet,new THREE.ConeGeometry(.105,.43,16),jetMaterial,0,-.20,0);flame.rotation.z=Math.PI;
-      const core=add(jet,new THREE.ConeGeometry(.062,.25,12),jetCoreMaterial,0,-.10,0);core.rotation.z=Math.PI;
-      jet.visible=false;jets.push(jet);
     }
     const ring = add(scene,new THREE.TorusGeometry(.6,.018,10,60),glow,0,-1.02,0);
     ring.rotation.x=Math.PI/2;
     let px=0, py=0, angle=0, targetAngle=0, previousSpin=spinRef.current, frame=0, last=0, disposed=false, lastReduced=false;
     function size() {
       const w=Math.max(1,element.clientWidth),h=Math.max(1,element.clientHeight);
-      renderer.setSize(w,h,false); camera.aspect=w/h; camera.updateProjectionMatrix();
+      renderer.setSize(w,h,false);
+      // Keep the whole robot, including its antenna and floating ring, in frame
+      // at every dock aspect ratio. Reserve room for head turns and spinning.
+      const aspect=w/h;
+      const viewHeight=Math.max(3.0, 2.75/aspect);
+      const halfHeight=viewHeight/2, halfWidth=halfHeight*aspect;
+      camera.left=-halfWidth; camera.right=halfWidth;
+      camera.top=halfHeight; camera.bottom=-halfHeight;
+      camera.updateProjectionMatrix();
       renderer.render(scene,camera);
     }
     const observer = new ResizeObserver(size); observer.observe(element); size();
@@ -100,21 +101,11 @@ export default function RobotScene({ spin, flightPose }) {
       lastReduced=still;
       if (previousSpin!==spinRef.current) { previousSpin=spinRef.current; targetAngle+=Math.PI*2; }
       angle=still?targetAngle:THREE.MathUtils.lerp(angle,targetAngle,.13);
-      // eslint-disable-next-line react/prop-types
-      const flight=!still&&flightPose.current.active?flightPose.current:null;
-      const blend=.2,boost=flight?.boost||0;
-      root.rotation.y=THREE.MathUtils.lerp(root.rotation.y,angle+(flight?flight.yaw:still?0:px*.6),blend);
-      root.rotation.x=THREE.MathUtils.lerp(root.rotation.x,flight?flight.pitch:0,blend);
-      root.rotation.z=THREE.MathUtils.lerp(root.rotation.z,flight?-flight.bank*.65:0,blend);
-      root.position.y=THREE.MathUtils.lerp(root.position.y,still||flight?0:Math.sin(time*.0022)*.07,blend);
-      camera.position.z=THREE.MathUtils.lerp(camera.position.z,flight?5.45:4.7,blend);
-      head.rotation.x=THREE.MathUtils.lerp(head.rotation.x,still||flight?0:py*.16,.13);
-      head.rotation.y=THREE.MathUtils.lerp(head.rotation.y,still||flight?0:px*.22,.13);
-      arms[0].rotation.z=THREE.MathUtils.lerp(arms[0].rotation.z,flight?-.06:-.3,.2);
-      arms[1].rotation.z=THREE.MathUtils.lerp(arms[1].rotation.z,flight?.06:still?.3:.3+Math.sin(time*.003)*.16+Math.min(Math.abs(targetAngle-angle),1)*.7,.2);
-      ring.visible=!flight;
-      jets.forEach((jet,index)=>{jet.visible=boost>.03;jet.scale.y=.35+boost*(.8+Math.sin(time*.04+index)*.15);});
-      jetMaterial.opacity=boost*.9;jetCoreMaterial.opacity=boost;
+      root.rotation.y=angle+(still?0:px*.6);
+      root.position.y=still?0:Math.sin(time*.0022)*.07;
+      head.rotation.x=THREE.MathUtils.lerp(head.rotation.x,still?0:py*.16,.13);
+      head.rotation.y=THREE.MathUtils.lerp(head.rotation.y,still?0:px*.22,.13);
+      arms[1].rotation.z=still?.3:.3+Math.sin(time*.003)*.16+Math.min(Math.abs(targetAngle-angle),1)*.7;
       const blink=still?1:(time%4700>4520?.16:1);
       eyes.forEach(e=>{ e.scale.y=1.25*blink; });
       ring.scale.setScalar(still?1:1+Math.sin(time*.0022)*.035);
@@ -129,11 +120,11 @@ export default function RobotScene({ spin, flightPose }) {
       window.removeEventListener("pointermove",move);
       renderer.domElement.removeEventListener("webglcontextlost",loseContext);
       scene.traverse(object=>{ if(object.geometry) object.geometry.dispose(); });
-      [shell,dark,silver,glow,jetMaterial,jetCoreMaterial].forEach(material=>material.dispose());
+      [shell,dark,silver,glow].forEach(material=>material.dispose());
       renderer.dispose();
       renderer.domElement.remove();
     };
-  }, [flightPose]);
+  }, []);
 
   return <div ref={host} className={`orbit-scene ${ready?"orbit-scene--ready":""}`} aria-hidden="true"><span className="orbit-fallback"><span className="orbit-fallback-head"><i/><i/></span><span className="orbit-fallback-body"/></span></div>;
 }
