@@ -215,3 +215,22 @@ button:disabled { cursor:not-allowed; opacity:.55; }
   .orbit--compact .orbit-fallback { transform:scale(.44); height:40px; }
 }
 @media(max-height:550px) { .orbit { bottom:12px; } }
+
+/* Orbit's opening flight uses the identical model that later lives in the dock. */
+.orbit-vehicle { width:96px; height:95px; position:relative; display:grid; place-items:center; transform-origin:center; }
+.orbit-vehicle>.orbit-scene { width:100%; height:100%; }
+.orbit--compact .orbit-vehicle { width:72px; height:63px; }
+.orbit--flying { z-index:110; pointer-events:none; }
+.orbit--flying .orbit-trigger { background:transparent; border-color:transparent; box-shadow:none; backdrop-filter:none; overflow:visible; opacity:1; }
+.orbit--flying .orbit-label { opacity:0; }
+.orbit--flying .orbit-vehicle { visibility:hidden; will-change:transform; }
+.orbit-flight-trail { position:fixed; inset:0; width:100vw; height:100vh; pointer-events:none; z-index:-1; }
+@media(max-width:1049px) and (min-width:641px) { .orbit--compact .orbit-vehicle { width:60px; height:50px; } }
+@media(max-width:640px) {
+  .orbit-vehicle { width:78px; height:70px; }
+  .orbit--compact .orbit-vehicle { width:52px; height:40px; }
+}
+@media(prefers-reduced-motion:reduce) { .orbit-flight-trail { display:none; } }
+.orbit-trigger { transition:border-color .25s,background-color .25s,box-shadow .25s; }
+.orbit-label { transition:opacity .25s; }
+@media(prefers-reduced-motion:reduce) { .orbit-trigger,.orbit-label { transition:none; } }
