@@ -1,41 +1,32 @@
-.icon {
-    width: 16px;
-    position: absolute;
-    height: 16px;
-    color: #ffffff;
-    stroke-width: 2;
+.portfolio-nav { color: #fff; font-family: "Poppins", sans-serif; transition: background-color 250ms ease, border-color 250ms ease; border-bottom: 1px solid transparent; }
+.portfolio-nav--solid { background: rgba(11, 10, 10, .88); backdrop-filter: blur(16px); border-color: rgba(255, 255, 255, .12); }
+.portfolio-nav__inner { width: min(100% - 48px, 1120px); margin: 0 auto; min-height: 90px; display: flex; align-items: center; justify-content: space-between; gap: 24px; }
+.portfolio-nav__brand { font-weight: 700; font-size: clamp(20px, 2.2vw, 28px); text-decoration: none; white-space: nowrap; }
+.portfolio-nav__desktop { display: flex; align-items: center; gap: clamp(18px, 3.5vw, 54px); }
+.portfolio-nav__magnet, .portfolio-nav__magnet > span { display: inline-flex; align-items: center; }
+.portfolio-nav__link { color: #eee; font-size: 17px; font-weight: 300; line-height: 1.3; padding: 10px 4px; display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+.portfolio-nav__roll { position: relative; display: inline-grid; overflow: hidden; line-height: 1.35; }
+.portfolio-nav__roll > span { grid-area: 1/1; transition: transform .35s cubic-bezier(.2,.8,.2,1); }
+.portfolio-nav__roll > span:nth-child(2) { transform: translateY(110%); }
+.portfolio-nav__link:hover .portfolio-nav__roll > span:first-child, .portfolio-nav__contact:hover .portfolio-nav__roll > span:first-child { transform: translateY(-110%); }
+.portfolio-nav__link:hover .portfolio-nav__roll > span:nth-child(2), .portfolio-nav__contact:hover .portfolio-nav__roll > span:nth-child(2) { transform: translateY(0); }
+.portfolio-nav__contact { color: #0b0a0a; background: #fff; padding: 13px 20px; border-radius: 999px; display: inline-flex; align-items: center; gap: 10px; font-size: 15px; font-weight: 500; white-space: nowrap; transition: background .25s, color .25s; border: 1px solid #fff; }
+.portfolio-nav__contact:hover { background: #161616; color: #fff; }
+.portfolio-nav__contact-dot { width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+.portfolio-nav__contact svg { width: 16px; height: 16px; transition: transform .25s; }
+.portfolio-nav__contact:hover svg { transform: translate(2px,-2px); }
+.portfolio-nav__toggle { display: none; align-items: center; justify-content: center; width: 44px; height: 44px; font-size: 25px; border: 1px solid #ffffff44; border-radius: 50%; }
+.portfolio-nav__mobile { display: none; }
+.portfolio-nav :focus-visible, .hero-scroll:focus-visible { outline: 2px solid #fff; outline-offset: 4px; border-radius: 4px; }
+@media(max-width: 767px) {
+  .portfolio-nav__inner { width: calc(100% - 40px); min-height: 72px; }
+  .portfolio-nav__desktop { display: none; }
+  .portfolio-nav__toggle { display: flex; }
+  .portfolio-nav__mobile:not([hidden]) { display: flex; flex-direction: column; padding: 8px 20px 22px; gap: 4px; }
+  .portfolio-nav__mobile button, .portfolio-nav__mobile a { display: flex; justify-content: space-between; align-items: center; text-align: left; color: #fff; font-size: 20px; padding: 13px 2px; border-bottom: 1px solid #ffffff20; }
 }
-.iconContainer {
-    display: flex;
-    justify-content: center;
-    border: 1px solid white;
-    align-items: center;
-    position: absolute;
-    right: 22px;
-}
-
-.title {
-    font-size: 16px;
-    letter-spacing: -0.5px;
-    font-weight: 500;
-}
-.buttonContainer {
-    display: flex;
-    width: fit-content;
-    align-items: center;
-    justify-content: center;
-    position: relative;
-    background-color: white;
-    border-radius: 24px;
-    overflow: clip;
-    padding: 12px 36px;
-}
-
-.circle {
-    width: 6px;
-    height: 6px;
-    position: absolute;
-    background-color: #0b0a0a;
-    left: 22px;
-    border-radius: 50%;
+@media(prefers-reduced-motion: reduce) {
+  .portfolio-nav *, .portfolio-nav *::before, .portfolio-nav *::after { transition: none !important; }
+  .portfolio-nav__roll > span:nth-child(2) { display: none; }
+  .portfolio-nav__roll > span:first-child { transform: none !important; }
 }

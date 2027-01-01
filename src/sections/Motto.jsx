@@ -1,106 +1,38 @@
-import React, { useEffect, useRef, useState } from "react";
-import { motion, useScroll, useTransform } from "framer-motion";
-import InfiniteText from "../animated/InfiniteText";
+import { motion, useReducedMotion } from "framer-motion";
 
-const Motto = ({ setIsMottoHovered }) => {
-  const [isVisible, setIsVisible] = useState(false);
-  const [hoverEffect, setHoverEffect] = useState([]);
-  const mottoRef = useRef(null);
+const lines = [
+  ["Crafting seamless digital Experiences", "that engage, empower, and elevate", "through design and innovation."],
+  ["Because life's too short for boring", "websites!"],
+];
 
-  // Scrolling animations (to be used later)
-  const { scrollYProgress } = useScroll();
-  const yPos = useTransform(scrollYProgress, [0, 1], [0, -100]); // Adjust values as needed
-
-  useEffect(() => {
-  const observer = new IntersectionObserver(
-    (entries) => {
-      entries.forEach((entry) => {
-        setIsVisible(entry.isIntersecting);
-      });
-    },
-    { threshold: 0.1 }
-  );
-
-  const currentRef = mottoRef.current;
-
-  if (currentRef) observer.observe(currentRef);
-
-  return () => {
-    if (currentRef && currentRef instanceof Element) {
-      observer.unobserve(currentRef);
-    }
-  };
-}, []);
-
-
-  
-
+export default function Motto() {
+  const reduced = useReducedMotion();
   return (
-    <>
-    <div className="relative">
-      {/* Infinite Text as a background element */}
-      
-
-      {/* Motto section */}
-      <div
-        ref={mottoRef}
-        className="relative z-10 md:px-10  text-white font-poppins max-sm:leading-tight text-left space-y-24 max-sm:space-y-6 transition-opacity duration-700"
-        onMouseEnter={() => setIsMottoHovered(true)} // Trigger cursor change on hover
-        onMouseLeave={() => setIsMottoHovered(false)} // Revert cursor on leave
-      >
-        <motion.div className="space-y-8 max-sm:space-y-2 max-sm:px-8" style={{ y: yPos }}>
-          {/* Add motion to headings */}
-          <motion.h1
-            initial={{ opacity: 0, y: 150 }}
-            whileInView={{ opacity: 1, y:-100 }}
-            transition={{ duration: 0.5 }}
-            className="text-4xl md:text-5xl font-bold leading-relaxed"
-          >
-            Crafting seamless digital Experiences
-          </motion.h1>
-          <motion.h1
-            initial={{ opacity: 0, y: 150 }}
-            whileInView={{ opacity: 1, y:-100 }}
-            transition={{ duration: 0.5 }}
-            className="text-4xl md:text-5xl font-bold leading-relaxed"
-          >
-            that engage, empower, and elevate
-          </motion.h1>
-          <motion.h1
-            initial={{ opacity: 0, y: 150 }}
-            whileInView={{ opacity: 1, y:-100 }}
-            transition={{ duration: 0.5 }}
-            className="text-4xl md:text-5xl font-bold leading-relaxed"
-          >
-            through design and innovation.
-          </motion.h1>
+    <div className="relative w-full max-w-5xl mx-auto px-6 md:px-10 text-white font-poppins text-left space-y-16 md:space-y-24">
+      {lines.map((group, index) => (
+        <motion.div
+          key={index}
+          className="space-y-2 md:space-y-5"
+          initial={reduced ? false : "hidden"}
+          whileInView="visible"
+          viewport={{ once: true, amount: 0.3 }}
+          variants={{ hidden: {}, visible: { transition: { staggerChildren: reduced ? 0 : 0.1 } } }}
+        >
+          {group.map(line => (
+            <div key={line} className="overflow-hidden py-1">
+              <motion.p
+                className="text-3xl md:text-5xl font-bold leading-tight md:leading-relaxed"
+                variants={{
+                  hidden: { opacity: 0, y: reduced ? 0 : "100%" },
+                  visible: { opacity: 1, y: 0, transition: { duration: reduced ? 0 : 0.65, ease: [0.22, 1, 0.36, 1] } },
+                }}
+              >
+                {line}
+              </motion.p>
+            </div>
+          ))}
         </motion.div>
-
-        <motion.div className="space-y-8 max-sm:space-y-2 max-sm:px-8" style={{ y: yPos }}>
-          <motion.h1
-            initial={{ opacity: 0, y: 150 }}
-            whileInView={{ opacity: 1, y:-100 }}
-            transition={{ duration: 0.5 }}
-            className="text-4xl md:text-5xl font-bold leading-relaxed"
-          >
-            Because life's too short for boring
-          </motion.h1>
-          <motion.h1
-            initial={{ opacity: 0, y: 150 }}
-            whileInView={{ opacity: 1, y:-100}}
-            transition={{ duration: 0.5 }}
-            className="text-4xl md:text-5xl font-bold leading-relaxed"
-          >
-            websites!
-          </motion.h1>
-        </motion.div>
-      </div>
-      
-
+      ))}
     </div>
-   
-</>
   );
-};
-
-export default Motto;
+}

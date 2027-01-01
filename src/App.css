@@ -3,36 +3,59 @@
   padding: 0;
 }
 
-html,
-body {
+html, body {
   width: 100%;
-  height: 100%;
+  min-height: 100%;
   margin: 0;
   padding: 0;
-  overflow-x: hidden;
+  overflow-x: clip;
 }
+
 body {
   background-color: #0b0a0a;
 }
-.cursor {
-  background-color: white;
-  width: 28px;
-  height: 28px;
+
+html.lenis, html.lenis body { height: auto; }
+.lenis.lenis-smooth { scroll-behavior: auto !important; }
+.lenis.lenis-smooth [data-lenis-prevent] { overscroll-behavior: contain; }
+.lenis.lenis-stopped { overflow: hidden; }
+.lenis.lenis-smooth iframe { pointer-events: none; }
+
+#motto, #projects, #Contact-me { scroll-margin-top: 100px; }
+
+.portfolio-cursor {
   position: fixed;
   top: 0;
   left: 0;
-  pointer-events: none;
-  border-radius: 50%;
   z-index: 10000;
+  pointer-events: none;
+  mix-blend-mode: difference;
 }
 
-::selection {
-  background-color: #f6e27f;
-  color: #1a1a1a;
+.portfolio-cursor--project { mix-blend-mode: normal; }
+
+.portfolio-cursor__dot {
+  position: absolute;
+  top: 0;
+  left: 0;
+  translate: -50% -50%;
+  border-radius: 50%;
+  background: #fff;
+  display: grid;
+  place-items: center;
 }
 
-/* Firefox-specific selection styling */
-::-moz-selection {
-  background-color: #f6e27f;
-  color: #1a1a1a;
+.portfolio-cursor__project {
+  font-family: "Poppins", sans-serif;
+  color: #111;
+  font-weight: 600;
+  font-size: 12px;
+  white-space: nowrap;
 }
+
+@media (hover: none), (pointer: coarse), (prefers-reduced-motion: reduce) {
+  .portfolio-cursor { display: none; }
+}
+
+::selection { background-color: #f6e27f; color: #1a1a1a; }
+::-moz-selection { background-color: #f6e27f; color: #1a1a1a; }

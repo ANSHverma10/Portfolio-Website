@@ -1,9 +1,8 @@
-import React, { useEffect, useState, useRef } from "react";
-import { motion, useMotionValue, useInView } from "framer-motion";
+import React, { useEffect, useState } from "react";
+import { motion } from "framer-motion";
 import { Reveal } from "../animated/Reveal";
 import { projectdata } from "../sections/Projectdata.js";
 
-import { ArrowUpRightIcon } from "@heroicons/react/24/outline";
 import "./Project.css";
 import "./Skills.css";
 
@@ -12,39 +11,19 @@ const useMediaQuery = (query: string): boolean => {
 
   useEffect(() => {
     const media = window.matchMedia(query);
-    if (media.matches !== matches) setMatches(media.matches);
+    setMatches(media.matches);
     const listener = () => setMatches(media.matches);
     media.addEventListener("change", listener);
     return () => media.removeEventListener("change", listener);
-  }, [matches, query]);
+  }, [query]);
 
   return matches;
 };
 
 const Project: React.FC = () => {
   const isSmallScreen = useMediaQuery("(max-width: 640px)");
-  const cursorSize = 100;
-
-  const [isHover, setIsHover] = useState(false);
-  const mousePosition = {
-    x: useMotionValue(0),
-    y: useMotionValue(0),
-  };
-
-  const ref = useRef(null);
-  const isinView = useInView(ref);
-
-  useEffect(() => {
-    const handleMouseMove = (e: MouseEvent) => {
-      mousePosition.x.set(e.clientX - cursorSize / 2);
-      mousePosition.y.set(e.clientY - cursorSize / 2);
-    };
-    window.addEventListener("mousemove", handleMouseMove);
-    return () => window.removeEventListener("mousemove", handleMouseMove);
-  }, []);
-
   return (
-    <section ref={ref} id="projects" className="bg-[#0b0a0a] transition-colors duration-1000">
+    <section className="bg-[#0b0a0a] transition-colors duration-1000">
       <div>
         <motion.h1
           variants={{
@@ -59,23 +38,6 @@ const Project: React.FC = () => {
         </motion.h1>
       </div>
 
-      {!isSmallScreen && (
-        <motion.div
-          className="cursor"
-          initial={false}
-          style={{
-            x: mousePosition.x,
-            y: mousePosition.y,
-            width: cursorSize,
-            height: cursorSize,
-          }}
-          animate={{ scale: isHover ? 1 : 0 }}
-          transition={{ duration: 0.1, type: "tween" }}
-        >
-          <ArrowUpRightIcon className="icon-r" />
-        </motion.div>
-      )}
-
       <div className="flex justify-center w-full h-full mt-24">
         <div className="font-poppins flex flex-col items-start w-[74vw] h-full px-12 max-sm:px-4 gap-10 md:gap-20">
           {projectdata.map((project, index) => {
@@ -85,13 +47,12 @@ const Project: React.FC = () => {
             return (
               <React.Fragment key={index}>
                 <ProjectWrapper
-                  onMouseEnter={() => setIsHover(true)}
-                  onMouseLeave={() => setIsHover(false)}
                   className="flex items-center overflow-hidden"
                 >
                   <ProjectImageWrapper
                     href={project.link}
-                    target="blank"
+                    data-cursor="project"
+                    target="_blank"
                     rel="noopener noreferrer"
                     {...(!isSmallScreen && {
                       initial: { opacity: 0, y: 100 },

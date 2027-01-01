@@ -1,72 +1,21 @@
-import { useEffect, useState } from "react";
-import { BrowserRouter as Router, Route, Routes, useLocation } from "react-router-dom";
+import { BrowserRouter as Router, Route, Routes } from "react-router-dom";
+import { MotionConfig } from "framer-motion";
 import "./App.css";
-import { motion, useScroll } from "framer-motion";
 
-
-// Sections import
 import MainSection from "./sections/MainSection";
 import Motto from "./sections/Motto";
 import AboutMe from "./sections/AboutMe";
 import Skills from "./sections/Skiills";
 import Project from "./sections/Project";
-import smoothscroll from "smoothscroll-polyfill";
 import ContactMe from "./sections/ContactMe";
 import Blog from "./pages/Blog";
+import SmoothScroll from "./animated/SmoothScroll";
+import PortfolioCursor from "./animated/PortfolioCursor";
 
 function AppContent() {
-  const location = useLocation();
-  const { scrollYProgress } = useScroll();
-  const [mousePosition, setMousePosition] = useState({ x: 0, y: 0 });
-  const [isMottoHovered, setIsMottoHovered] = useState(false);
-
-  useEffect(() => {
-    smoothscroll.polyfill();
-    
-    // Handle scroll when navigating with state
-    if (location.state?.scrollTo) {
-      const element = document.getElementById(location.state.scrollTo);
-      if (element) {
-        setTimeout(() => {
-          element.scrollIntoView({ behavior: 'smooth' });
-        }, 100);
-      }
-    }
-  }, [location]);
-
-  useEffect(() => {
-    const mouseMove = (e) => {
-      setMousePosition({
-        x: e.clientX,
-        y: e.clientY,
-      });
-    };
-
-    window.addEventListener("mousemove", mouseMove);
-
-    return () => {
-      window.removeEventListener("mousemove", mouseMove);
-    };
-  }, []);
-
-  const cursorVariants = {
-    default: {
-      x: isMottoHovered ? mousePosition.x - 100 : mousePosition.x - 14,
-      y: isMottoHovered ? mousePosition.y - 100 : mousePosition.y - 14,
-      width: isMottoHovered ? "200px" : "28px",
-      height: isMottoHovered ? "200px" : "28px",
-      mixBlendMode: "difference",
-    },
-  };
-
   return (
-    <>
-      <motion.div 
-        className="cursor fixed top-0 left-0 rounded-full bg-white z-1000"
-        variants={cursorVariants}
-        animate="default"
-      ></motion.div>
-
+    <SmoothScroll>
+      <PortfolioCursor />
       <main>
         <Routes>
           <Route path="/" element={
@@ -75,9 +24,9 @@ function AppContent() {
                 <MainSection />
               </section>
 
-              <section className="min-h-screen flex items-center justify-center bg-dark">
-                <div className="relative z-10">
-                  <Motto setIsMottoHovered={setIsMottoHovered} />
+              <section id="motto" className="min-h-screen flex items-center justify-center bg-dark">
+                <div className="relative z-10" data-cursor="motto">
+                  <Motto />
                 </div>
               </section>
 
@@ -95,20 +44,19 @@ function AppContent() {
               </section>
             </>
           } />
-
           <Route path="/blog" element={<Blog />} />
         </Routes>
       </main>
-    </>
+    </SmoothScroll>
   );
 }
 
-function App() {
+export default function App() {
   return (
-    <Router>
-      <AppContent />
-    </Router>
+    <MotionConfig reducedMotion="user">
+      <Router>
+        <AppContent />
+      </Router>
+    </MotionConfig>
   );
 }
-
-export default App;
